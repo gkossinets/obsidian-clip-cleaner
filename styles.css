@@ -1,0 +1,23 @@
+.clip-cleaner-modal { width: min(900px, 92vw); }
+.clip-cleaner-modal .cc-info { color: var(--text-muted); font-size: var(--font-ui-small); }
+.clip-cleaner-modal .cc-warn { margin: 6px 0; padding: 6px 10px; border-radius: 6px; background: rgba(var(--color-orange-rgb), 0.15); color: var(--text-normal); }
+.clip-cleaner-modal .cc-summary { margin-top: 6px; font-weight: 600; }
+.clip-cleaner-modal .cc-status { min-height: 1.2em; color: var(--text-accent); font-size: var(--font-ui-small); }
+.clip-cleaner-modal .cc-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.clip-cleaner-modal .cc-bar .setting-item { border: none; padding: 4px 0; }
+.clip-cleaner-modal .cc-hint { color: var(--text-faint); font-size: var(--font-ui-smaller); }
+.clip-cleaner-modal .cc-list { max-height: 60vh; overflow-y: auto; border: 1px solid var(--background-modifier-border); border-radius: 6px; padding: 4px; }
+.clip-cleaner-modal .cc-block { padding: 6px 8px; margin: 2px 0; border-radius: 4px; cursor: pointer; border-left: 3px solid transparent; }
+.clip-cleaner-modal .cc-block:hover { background: var(--background-modifier-hover); }
+.clip-cleaner-modal .cc-text { white-space: pre-wrap; font-size: var(--font-ui-small); overflow-wrap: anywhere; }
+.clip-cleaner-modal .cc-drop { border-left-color: var(--color-red); opacity: 0.6; }
+.clip-cleaner-modal .cc-drop .cc-text { text-decoration: line-through; color: var(--text-muted); }
+.clip-cleaner-modal .cc-rebuilt { border-left-color: var(--color-green); }
+.clip-cleaner-modal .cc-suggest { border-left-color: var(--color-orange); }
+.clip-cleaner-modal .cc-meta { display: flex; gap: 4px; flex-wrap: wrap; }
+.clip-cleaner-modal .cc-tag { font-size: var(--font-ui-smaller); padding: 0 6px; border-radius: 8px; background: var(--background-modifier-border); color: var(--text-muted); }
+.clip-cleaner-modal .cc-tag-drop { background: rgba(var(--color-red-rgb), 0.2); color: var(--text-normal); }
+.clip-cleaner-modal .cc-tag-suggest { background: rgba(var(--color-orange-rgb), 0.2); color: var(--text-normal); }
+.clip-cleaner-modal .cc-foot .setting-item { border: none; }
+.clip-cleaner-modal .cc-mine { border-left-color: var(--color-blue); cursor: default; }
+.clip-cleaner-modal .cc-tag-mine { background: rgba(var(--color-blue-rgb), 0.2); color: var(--text-normal); }
