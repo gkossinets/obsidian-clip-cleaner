@@ -7,6 +7,7 @@ const RE_FOOTER = /\n-{3,}\s*\nCreated:\s*(.*)\nUpdated:\s*(.*)\nSource:\s*(\S+)
 const RE_FM = /^---\n([\s\S]*?)\n---\n?/;
 const RE_IMG_MD = /!\[[^\]]*\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)/g;
 const RE_IMG_WIKI = /!\[\[([^\]|#]+)(?:[#|][^\]]*)?\]\]/g;
+const RE_IMG_SPACES = /!\[([^\]]*)\]\(\s*((?!<|[a-z][a-z0-9+.-]*:)[^)<>\n]*? [^)<>\n]*?\.(?:png|jpe?g|gif|webp|svg|bmp|tiff?|heic|avif|pdf))\s*\)/gi;
 const RE_EMPTY_WIKI = /\[\[#?\|?\]\]/g;
 const RE_COMMENT_ANCHOR = /\[[^\]]*\]\([^)]*#comments?[a-z]*\)/gi;
 const RE_EMPTY_LINK = /(?<!!)\[\s*\]\([^)]*\)/g;
@@ -178,6 +179,13 @@ function normalizeTitle(l) { return l.replace(/[*_#]/g, '').replace(/\s+/g, ' ')
 function cleanText(text, exists) {
   const edits = []; let t = text;
   const before = t;
+  // Local image paths with spaces don't render as ![](...) in Obsidian; convert them to ![[...]]
+  // first, so the missing-file check below sees the real path.
+  t = t.replace(RE_IMG_SPACES, (all, alt, p) => {
+    let path = p.trim(); try { path = decodeURIComponent(path); } catch (e) { /* keep as is */ }
+    edits.push('image link fixed');
+    return `![[${path}]]`;
+  });
   t = t.replace(RE_IMG_MD, (all, p) => {
     if (/^https?:/i.test(p)) return all;
     let path; try { path = decodeURIComponent(p); } catch (e) { path = p; }
