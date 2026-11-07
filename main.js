@@ -5,7 +5,6 @@ const C = (function () { const module = { exports: {} };
 // Principle: text is never rewritten. Blocks are kept or dropped; the only edits
 // are mechanical removals (broken embeds, empty links) and formatting repairs.
 
-const RE_FOOTER = /\n-{3,}\s*\nCreated:\s*(.*)\nUpdated:\s*(.*)\nSource:\s*(\S+)\s*$/;
 const RE_FM = /^---\n([\s\S]*?)\n---\n?/;
 const RE_IMG_MD = /!\[[^\]]*\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)/g;
 const RE_IMG_WIKI = /!\[\[([^\]|#]+)(?:[#|][^\]]*)?\]\]/g;
@@ -51,14 +50,41 @@ function domainOf(url) {
   return m ? m[1].toLowerCase() : null;
 }
 
+// Trailing metadata footer written by older clippers/exporters: "Key: value" lines, in any order and
+// any subset, optionally preceded by a --- or ---- line (blank lines allowed). Known fields (Created,
+// Updated, Modified, Revised, Source/URL, Author, Tags) are metadata; other "Key: value" lines in the
+// footer (e.g. "Also see: ...") stay in the body. Without the separator, the lines count as a footer
+// only if one of them is a source URL. A non-URL "Source:" (a citation) is never treated as metadata.
+const FOOTER_KEYS = /^(created|updated|modified|revised|source|url|author|tags):\s*(.*?)\s*$/i;
+const FOOTER_ANY = /^[A-Z][A-Za-z ]{0,20}:\s*\S/;
+function parseFooter(body) {
+  const lines = body.replace(/\s+$/, '').split('\n');
+  const meta = {}; const extra = []; let i = lines.length - 1; let known = 0;
+  for (; i >= 0; i--) {
+    const l = lines[i];
+    if (/^\s*$/.test(l)) continue;
+    const m = l.match(FOOTER_KEYS);
+    if (m) { const k = m[1].toLowerCase() === 'url' ? 'source' : m[1].toLowerCase(); if (!(k in meta)) meta[k] = m[2]; known++; continue; }
+    if (FOOTER_ANY.test(l) && !/^https?:/i.test(l)) { extra.unshift(l); continue; }
+    break;
+  }
+  if (!known) return null;
+  let start = i + 1; let sep = false;
+  if (i >= 0 && /^\s*-{3,}\s*$/.test(lines[i])) { sep = true; start = i; }
+  if (meta.source !== undefined && !/^https?:\/\//.test(meta.source)) return null;
+  if (!sep && !meta.source) return null;
+  return { meta, extra, rest: lines.slice(0, start).join('\n') + (extra.length ? '\n\n' + extra.join('\n') : ''),
+    raw: '\n' + lines.slice(start).join('\n') };
+}
+
 // Identify note type and separate metadata from body.
 function parseNote(text) {
   const { fm, body } = splitFrontmatter(text);
-  const f = body.match(RE_FOOTER);
-  if (f) {
-    return { kind: 'legacy', fm, body: body.slice(0, f.index),
-      meta: { created: f[1].trim(), updated: f[2].trim(), source: f[3].trim() },
-      footerRaw: f[0], source: f[3].trim() };
+  const f = parseFooter(body);
+  if (f && f.rest.trim()) {
+    const src = f.meta.source || fmSource(fm);
+    return { kind: src ? 'legacy' : 'other', fm, body: f.rest, meta: f.meta,
+      footerRaw: f.raw, source: src || null };
   }
   const src = fmSource(fm);
   return { kind: src ? 'clipper' : 'other', fm, body, meta: null, footerRaw: '', source: src };
@@ -345,10 +371,11 @@ function assemble(res, opts = {}) {
   parts.forEach((t, i) => { body += i === 0 ? t : ((isList(parts[i - 1]) && isList(t)) ? '\n' : '\n\n') + t; });
   body = body.trim() + '\n';
   let footer = '';
-  if (res.kind === 'legacy') {
-    const m = res.meta;
-    if (convert) add.push(`source: ${yq(m.source)}`, `created: ${yq(m.created)}`, `updated: ${yq(m.updated)}`);
-    else footer = res.footerRaw.replace(/^\n/, '\n') + '\n';
+  if (res.meta) {
+    if (convert) {
+      const keys = ['source', 'created', 'updated', 'modified', 'revised', 'author', 'tags'].filter(k => k in res.meta && res.meta[k] !== '');
+      for (const k of keys) if (!(res.fm && new RegExp('^' + k + ':', 'm').test(res.fm))) add.push(`${k}: ${yq(res.meta[k])}`);
+    } else footer = res.footerRaw + '\n';
   }
   const fmLines = [res.fm, ...add].filter(x => x !== null && x !== undefined && x !== '');
   const head = fmLines.length ? `---\n${fmLines.join('\n')}\n---\n` : '';
