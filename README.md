@@ -2,6 +2,13 @@
 
 An Obsidian plugin for cleaning up clipped web pages one note at a time: page chrome, broken image embeds, share buttons, newsletter prompts and capture artifacts go; the article, bylines, author bios, comments and related-article lists stay.
 
+## What it works on
+
+- **Current clippings** from the official [Obsidian Web Clipper](https://obsidian.md/clipper) or the MarkSnip Chrome extension, with metadata in frontmatter.
+- **Old clippings** imported from other tools, e.g. notes converted from Evernote or Google Keep, with metadata in a `Created:` / `Source:` / `Tags:` footer.
+
+**Your own comments are safe.** Blocks starting with `//`, the convention for personal notes at the top of a clipping, are never removed, never sent to Gemini, and are locked in the review dialog. A `---` separator directly after them is kept too. Optionally, the leading comment can be moved into a `comment` frontmatter property (see Settings).
+
 ## Using it
 
 1. Open a clipping and run **Clip Cleaner: Clean up current clipping** (assign a hotkey in Settings → Hotkeys; the command is also in the file's right-click menu).
@@ -17,6 +24,7 @@ The second command, **Clean up current clipping (with Gemini)**, opens the dialo
 - **Model**, default `gemini-3.6-flash`; "List models" shows the Flash models your key can call.
 - **Ask Gemini automatically** when the dialog opens (off by default).
 - **Move legacy footer into frontmatter** (on by default): a trailing footer of `Created`, `Updated`, `Modified`, `Revised`, `Source`/`URL`, `Author` or `Tags` lines (any order, any subset, with or without a `---`/`----` line above) becomes frontmatter properties. Other `Key: value` lines in the footer (e.g. `Also see:`) stay at the end of the body. Without a separator, a footer is recognized only if it has a `Source:` URL; a non-URL `Source:` line (a citation) is always left in the body. Existing frontmatter keys are never overwritten.
+- **Move leading // comments into frontmatter** (off by default): the leading `//` comment and the `---` after it become a `comment` property. `//` comments elsewhere in the note always stay in place.
 - **Site boilerplate index**: rebuilt on demand.
 
 ## Design
