@@ -4,8 +4,8 @@ An Obsidian plugin for cleaning up clipped web pages one note at a time: page ch
 
 ## What it works on
 
-- **Current clippings** from the official [Obsidian Web Clipper](https://obsidian.md/clipper) or the MarkSnip Chrome extension, with metadata in frontmatter.
-- **Old clippings** imported from other tools, e.g. notes converted from Evernote or Google Keep, with metadata in a `Created:` / `Source:` / `Tags:` footer.
+- **Current clippings** from the official [Obsidian Web Clipper](https://obsidian.md/clipper) or the MarkSnip Chrome extension, with metadata in frontmatter. These are usually clean, but sometimes a lot of page boilerplate sneaks in.
+- **Old clippings** imported from other tools, e.g. notes converted from Evernote or Google Keep, with metadata in a `Created:` / `Source:` / `Tags:` footer. Evernote imports in particular often contain broken image embeds.
 
 **Your own comments are safe.** Blocks starting with `//`, the convention for personal notes at the top of a clipping, are never removed, never sent to Gemini, and are locked in the review dialog. A `---` separator directly after them is kept too. Optionally, the leading comment can be moved into a `comment` frontmatter property (see Settings).
 
