@@ -7,7 +7,7 @@ Plans, progress and decisions. See README.md for usage and design, CLAUDE.md (if
 Clip Cleaner cleans up web clippings in an Obsidian vault, one note at a time, through a review dialog. It handles:
 
 - **Current clippings** from the official Obsidian Web Clipper or the MarkSnip Chrome extension (metadata in frontmatter). Usually clean, but sometimes a lot of page boilerplate sneaks in.
-- **Old clippings** imported from other tools, e.g. notes converted from Evernote or Google Keep (metadata in a `Created:` / `Source:` / `Tags:` footer). Evernote imports in particular often contain broken image embeds.
+- **Old clippings** imported from other tools, e.g. notes converted from Evernote or Google Keep (metadata in a `Created:` / `Source:` / `Tags:` footer). These often contain captured page chrome, and Evernote imports in particular often contain broken image embeds.
 
 **Personal comments are respected.** Blocks starting with `//` (the convention for your own notes at the top of a clipping) are never removed, never sent to Gemini, and are locked in the dialog. A `---` separator directly after them is kept too. Optionally (setting "Move leading // comments into frontmatter", off by default), the leading `//` comment is moved into a `comment` property; `//` comments elsewhere in the note always stay in place.
 
