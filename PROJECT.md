@@ -22,11 +22,11 @@ Clip Cleaner cleans up web clippings in an Obsidian vault, one note at a time, t
 ## Release checklist
 
 1. `python3 src/build.py` and confirm `main.js` has no uncommitted diff.
-2. Run `VAULT=... node src/test.js` on sample notes.
+2. `npm test`, then `VAULT=... node src/dry-run.js` on sample notes.
 3. Bump `version` in `manifest.json` (and add `versions.json` if submitting to the community directory).
 4. `gh release create <version> main.js manifest.json styles.css --title "v<version>"`.
 
 ## Next steps
 
-- Consider submitting to the Obsidian community plugin directory (needs `versions.json`, a LICENSE, and a PR to `obsidianmd/obsidian-releases`).
+- Consider submitting to the Obsidian community plugin directory (needs `versions.json` and a PR to `obsidianmd/obsidian-releases`).
 - Known limits are listed in README.md (pull quotes that are not verbatim, navigation link rows).
