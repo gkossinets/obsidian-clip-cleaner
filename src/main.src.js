@@ -142,7 +142,7 @@ class CleanModal extends Modal {
       .addExtraButton(e => e.setIcon('filter').setTooltip('Show only blocks being removed or edited').onClick(() => { this.onlyChanges = !this.onlyChanges; this.render(); }))
       .addExtraButton(e => e.setIcon('external-link').setTooltip('Open source page (to reclip)').onClick(() => {
         if (this.res.source) window.open(this.res.source); else new Notice('No source URL in this note.'); }));
-    bar.createSpan({ cls: 'cc-hint', text: 'Toggle: remove all images · click a block to keep/remove it' });
+    bar.createSpan({ cls: 'cc-hint', text: 'Toggle: remove all images (captions stay) · click a block to keep/remove it' });
     this.listEl = c.createDiv({ cls: 'cc-list' });
     const foot = c.createDiv({ cls: 'cc-foot' });
     new Setting(foot)

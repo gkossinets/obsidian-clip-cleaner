@@ -13,7 +13,7 @@ An Obsidian plugin for cleaning up clipped web pages one note at a time: page ch
 
 1. Open a clipping and run **Clip Cleaner: Clean up current clipping** (assign a hotkey in Settings → Hotkeys; the command is also in the file's right-click menu).
 2. The review dialog lists every block of the note. Blocks marked for removal are struck through with the reason; click any block to keep or remove it.
-3. Optional controls: **Ask Gemini** (finds remaining page chrome), the toggle to **remove all images**, the filter icon (show only changes), and the link icon (**open the source page**, for notes better reclipped than repaired).
+3. Optional controls: **Ask Gemini** (finds remaining page chrome), the toggle to **remove all images** (text in the same block, such as a caption, stays; those blocks are tagged "images removed". To delete an image together with its caption, click the block), the filter icon (show only changes), and the link icon (**open the source page**, for notes better reclipped than repaired).
 4. **Apply.** If the note is open in the editor, the whole cleanup is one undo step (Cmd+Z). Otherwise the file is rewritten and Obsidian's File recovery keeps the previous version.
 
 The second command, **Clean up current clipping (with Gemini)**, opens the dialog with the Gemini pass already run.
