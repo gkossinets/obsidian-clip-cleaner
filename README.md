@@ -41,7 +41,7 @@ Rules, in order:
 4. **Page chrome**: blocks that are only menu/share/like/reply words, share or login buttons, newsletter/donation prompts (a prompt heading takes up to three short following blocks with it), and fragments with no real text.
 5. **Site boilerplate**: lines that recur across many clippings from the same site (the index needs at least four clippings per site). It helps when a vault has many clippings captured the same way from one site, and does little when they were captured inconsistently; Gemini covers the rest.
 6. **Duplicates and pull quotes**: a block identical to the one before it, and a short block whose text appears verbatim inside a longer paragraph.
-7. **Safeguards**: short lines repeated 3+ times in a note (interview speaker labels, section markers) are never treated as boilerplate or duplicates; date-only lines are not fragments.
+7. **Safeguards**: short lines repeated 3+ times in a note (interview speaker labels, section markers) are never treated as boilerplate or duplicates, and those with a letter in them (e.g. `Q:` / `A:`) are not fragments; date-only lines are not fragments.
 
 ## Files
 

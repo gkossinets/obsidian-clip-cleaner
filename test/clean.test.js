@@ -104,6 +104,16 @@ test('speaker labels repeated 3+ times survive even when they are in the site bo
   assert.equal(once.blocks[0].reason, 'site boilerplate');
 });
 
+test('single-letter speaker labels (Q:, A:) repeated 3+ times are not dropped as fragments', () => {
+  const res = C.analyze(fixture('interview-qa.md'), { exists });
+  assert.deepEqual(dropped(res), []);
+  assert.equal(res.blocks.filter(b => b.text === 'Q:').length, 3);
+  assert.equal(res.blocks.filter(b => b.text === 'A:').length, 3);
+  // Control: a one-off label-like fragment is still dropped.
+  const once = C.analyze('Q:\n\nSome real text with several words in it.\n');
+  assert.equal(once.blocks[0].reason, 'fragment');
+});
+
 test('a related-articles section is dropped, or kept with keepRelated', () => {
   const res = C.analyze(fixture('related-cards.md'), { exists });
   assert.deepEqual(dropped(res).map(b => [textOf(b), b.reason]), [

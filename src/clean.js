@@ -280,7 +280,8 @@ function analyze(text, opts = {}) {
     const n = normalize(b.text);
     if (!b.text.trim()) mark(b, b.edits.length ? 'broken embeds only' : 'empty');
     else if (RE_HR.test(b.text)) continue;
-    else if (!isImageOnly(b.text) && (n.match(/\p{L}/gu) || []).length <= 1 && (n.match(/\d/g) || []).length <= 1 && n.length < 20) mark(b, 'fragment');
+    // A repeated short line with a letter in it is a label (an interview's "Q:" / "A:"), not a fragment.
+    else if (!isImageOnly(b.text) && !(structural(b.raw) && /\p{L}/u.test(n)) && (n.match(/\p{L}/gu) || []).length <= 1 && (n.match(/\d/g) || []).length <= 1 && n.length < 20) mark(b, 'fragment');
     else if (JUNK.has(n.replace(/[.:!]+$/, ''))) mark(b, 'page chrome');
     else if (isPrompt(n)) mark(b, 'subscription/donation prompt');
     else if (isShareBlock(b.text)) mark(b, 'share/login buttons');
