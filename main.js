@@ -355,14 +355,21 @@ function stripImages(t) {
   return t.replace(/\[(!\[[^\]]*\]\([^)]*\))\]\([^)]*\)/g, '$1').replace(RE_IMG_MD, '').replace(RE_IMG_WIKI, '')
     .split('\n').filter(l => l.trim() && !/^\s*[-*+]\s*$/.test(l)).join('\n');
 }
-// What "remove all images" does to a block, so the dialog can show it: 'drop' (nothing would be
-// left), 'edit' (images removed, text stays), or null (no images).
+// What "remove all images" does to a block: 'drop' (nothing but images), 'caption' (an image
+// followed by a short caption: both go), 'edit' (images removed, text stays), or null (no images).
+// A caption sits on the lines after an image that has a line to itself. Text on the image's own
+// line is something else (a drop cap, a list icon, an avatar before a name), so it stays.
+// The word limit is low because a headshot followed by an author bio (30+ words) should stay.
+const CAPTION_MAX_WORDS = 25;
 function imageEffect(text) {
   if (!/!\[/.test(text)) return null;
   if (isImageOnly(text)) return 'drop';
   const s = stripImages(text);
   if (!s.trim()) return 'drop';
-  return s !== text ? 'edit' : null;
+  if (s === text) return null;
+  const firstLine = text.split('\n')[0];
+  if (isImageOnly(firstLine) && !isHeading(s) && words(s) <= CAPTION_MAX_WORDS) return 'caption';
+  return 'edit';
 }
 const yq = v => /^[\w\-:. ]*$/.test(v) && v.trim() === v ? v : JSON.stringify(v);
 
@@ -382,7 +389,7 @@ function assemble(res, opts = {}) {
     }
   }
   let parts = kept.map(b => b.text);
-  if (opts.stripImages) parts = parts.map((t, i) => kept[i].mine ? t : stripImages(t)).filter(t => t.trim());
+  if (opts.stripImages) parts = parts.map((t, i) => kept[i].mine ? t : imageEffect(t) === 'caption' ? '' : stripImages(t)).filter(t => t.trim());
   // Items of one list that the clipper separated with blank lines are joined back together.
   const isList = t => { const ls = t.split('\n').filter(l => l.trim());
     return ls.length > 0 && /^\s*([-*+]|\d+[.)])\s+\S/.test(ls[0]) && ls.every(l => /^\s*([-*+]|\d+[.)])\s+\S/.test(l) || /^\s+\S/.test(l)); };
@@ -588,7 +595,7 @@ class CleanModal extends Modal {
       .addExtraButton(e => e.setIcon('filter').setTooltip('Show only blocks being removed or edited').onClick(() => { this.onlyChanges = !this.onlyChanges; this.render(); }))
       .addExtraButton(e => e.setIcon('external-link').setTooltip('Open source page (to reclip)').onClick(() => {
         if (this.res.source) window.open(this.res.source); else new Notice('No source URL in this note.'); }));
-    bar.createSpan({ cls: 'cc-hint', text: 'Toggle: remove all images (captions stay) · click a block to keep/remove it' });
+    bar.createSpan({ cls: 'cc-hint', text: 'Toggle: remove all images · click a block to keep/remove it' });
     this.listEl = c.createDiv({ cls: 'cc-list' });
     const foot = c.createDiv({ cls: 'cc-foot' });
     new Setting(foot)
@@ -596,8 +603,9 @@ class CleanModal extends Modal {
       .addButton(b => b.setButtonText('Apply').setCta().onClick(() => this.doApply()));
     this.render();
   }
-  isImg(b) { return !b.mine && C.imageEffect(b.text) === 'drop'; }
-  // Blocks where the image switch removes images but keeps text (captions, headings with icons).
+  // Blocks the image switch removes whole: images only, or an image with a short caption.
+  isImg(b) { return !b.mine && ['drop', 'caption'].includes(C.imageEffect(b.text)); }
+  // Blocks where the image switch removes images but keeps the text (headings with icons, longer paragraphs).
   imgEdited(b) { return this.stripImages && !b.mine && !b.drop && C.imageEffect(b.text) === 'edit'; }
   isLeading(b) { for (const x of this.res.blocks) { if (x === b) return true; if (!x.mine && !x.drop) return false; } return false; }
   effectiveDrop(b) { return b.drop || (this.stripImages && this.isImg(b)); }
@@ -615,7 +623,7 @@ class CleanModal extends Modal {
       const row = l.createDiv({ cls: 'cc-block' + (dropped ? ' cc-drop' : '') + (b.rebuilt ? ' cc-rebuilt' : '') + (b.suggested && !b.drop ? ' cc-suggest' : '') });
       const meta = row.createDiv({ cls: 'cc-meta' });
       if (b.mine) meta.createSpan({ cls: 'cc-tag cc-tag-mine', text: b.sep ? 'separator after your comment' : (this.plugin.settings.commentsToFrontmatter && this.isLeading(b) ? 'your comment → comment property' : 'your comment (protected)') });
-      else if (dropped) meta.createSpan({ cls: 'cc-tag cc-tag-drop', text: b.drop ? b.reason : 'all images removed' });
+      else if (dropped) meta.createSpan({ cls: 'cc-tag cc-tag-drop', text: b.drop ? b.reason : C.imageEffect(b.text) === 'caption' ? 'image and caption removed' : 'all images removed' });
       else if (b.suggested) meta.createSpan({ cls: 'cc-tag cc-tag-suggest', text: (b.suggestReason || 'Gemini') + ' (kept)' });
       for (const e of b.edits) meta.createSpan({ cls: 'cc-tag', text: e });
       if (imgEdit) meta.createSpan({ cls: 'cc-tag', text: 'images removed' });

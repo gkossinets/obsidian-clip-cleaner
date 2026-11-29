@@ -142,7 +142,7 @@ class CleanModal extends Modal {
       .addExtraButton(e => e.setIcon('filter').setTooltip('Show only blocks being removed or edited').onClick(() => { this.onlyChanges = !this.onlyChanges; this.render(); }))
       .addExtraButton(e => e.setIcon('external-link').setTooltip('Open source page (to reclip)').onClick(() => {
         if (this.res.source) window.open(this.res.source); else new Notice('No source URL in this note.'); }));
-    bar.createSpan({ cls: 'cc-hint', text: 'Toggle: remove all images (captions stay) · click a block to keep/remove it' });
+    bar.createSpan({ cls: 'cc-hint', text: 'Toggle: remove all images · click a block to keep/remove it' });
     this.listEl = c.createDiv({ cls: 'cc-list' });
     const foot = c.createDiv({ cls: 'cc-foot' });
     new Setting(foot)
@@ -150,8 +150,9 @@ class CleanModal extends Modal {
       .addButton(b => b.setButtonText('Apply').setCta().onClick(() => this.doApply()));
     this.render();
   }
-  isImg(b) { return !b.mine && C.imageEffect(b.text) === 'drop'; }
-  // Blocks where the image switch removes images but keeps text (captions, headings with icons).
+  // Blocks the image switch removes whole: images only, or an image with a short caption.
+  isImg(b) { return !b.mine && ['drop', 'caption'].includes(C.imageEffect(b.text)); }
+  // Blocks where the image switch removes images but keeps the text (headings with icons, longer paragraphs).
   imgEdited(b) { return this.stripImages && !b.mine && !b.drop && C.imageEffect(b.text) === 'edit'; }
   isLeading(b) { for (const x of this.res.blocks) { if (x === b) return true; if (!x.mine && !x.drop) return false; } return false; }
   effectiveDrop(b) { return b.drop || (this.stripImages && this.isImg(b)); }
@@ -169,7 +170,7 @@ class CleanModal extends Modal {
       const row = l.createDiv({ cls: 'cc-block' + (dropped ? ' cc-drop' : '') + (b.rebuilt ? ' cc-rebuilt' : '') + (b.suggested && !b.drop ? ' cc-suggest' : '') });
       const meta = row.createDiv({ cls: 'cc-meta' });
       if (b.mine) meta.createSpan({ cls: 'cc-tag cc-tag-mine', text: b.sep ? 'separator after your comment' : (this.plugin.settings.commentsToFrontmatter && this.isLeading(b) ? 'your comment → comment property' : 'your comment (protected)') });
-      else if (dropped) meta.createSpan({ cls: 'cc-tag cc-tag-drop', text: b.drop ? b.reason : 'all images removed' });
+      else if (dropped) meta.createSpan({ cls: 'cc-tag cc-tag-drop', text: b.drop ? b.reason : C.imageEffect(b.text) === 'caption' ? 'image and caption removed' : 'all images removed' });
       else if (b.suggested) meta.createSpan({ cls: 'cc-tag cc-tag-suggest', text: (b.suggestReason || 'Gemini') + ' (kept)' });
       for (const e of b.edits) meta.createSpan({ cls: 'cc-tag', text: e });
       if (imgEdit) meta.createSpan({ cls: 'cc-tag', text: 'images removed' });

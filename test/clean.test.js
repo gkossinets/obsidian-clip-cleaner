@@ -175,16 +175,29 @@ test('assemble() never alters the text of kept blocks', () => {
   }
 });
 
-test('imageEffect() says what "remove all images" does to a block: drop it, edit it, or nothing', () => {
+test('imageEffect() says what "remove all images" does to a block: drop it, drop it with its caption, edit it, or nothing', () => {
   assert.equal(C.imageEffect('![](https://example.com/a.jpg)'), 'drop');
   assert.equal(C.imageEffect('- ![](a.jpg)\n- ![](b.jpg)'), 'drop');
   assert.equal(C.imageEffect('[![](https://example.com/a.jpg)](https://example.com/page)'), 'drop');
-  // An image that shares a block with text: the text stays, the image goes.
-  assert.equal(C.imageEffect('![](a.jpg)\nA caption under the photo.'), 'edit');
+  // An image followed by a short caption goes with its caption.
+  assert.equal(C.imageEffect('![](a.jpg)\nA heron on the riverbank at dawn. Photo: J. Doe'), 'caption');
+  assert.equal(C.imageEffect('[![](a.jpg)](https://example.com/page)\nA heron on the riverbank at dawn.'), 'caption');
+  // Text on the image's own line is not a caption: a drop cap, a list icon, an avatar before a name.
+  assert.equal(C.imageEffect('![](illum-I.jpg)n an interview about rivers, the author said little.'), 'edit');
+  assert.equal(C.imageEffect('* ![](icon.png) This article incorporates text from a public domain source.'), 'edit');
+  // Longer text, headings and text before the image stay; only the image goes.
+  const bio = 'Mira Holt is a professor of hydrology at a small northern college and the author, most recently, of a book about rivers, floods and the towns that live beside them.';
+  assert.ok(C.words(bio) > 25);
+  assert.equal(C.imageEffect('![](headshot.jpg)\n' + bio), 'edit');
   assert.equal(C.imageEffect('# ![](icon.png) A Heading'), 'edit');
+  assert.equal(C.imageEffect('Some text before the picture.\n![](a.jpg)'), 'edit');
   assert.equal(C.imageEffect('Plain text with no images.'), null);
-  // What the dialog shows for an edited block is what assemble() writes.
-  const res = C.analyze('Intro paragraph with several words.\n\n![](a.jpg)\nA caption under the photo.\n');
-  assert.equal(C.stripImages(res.blocks[1].text), 'A caption under the photo.');
-  assert.match(C.assemble(res, { stripImages: true }), /\n\nA caption under the photo\.\n$/);
+});
+
+test('assemble() with stripImages drops captioned images whole and keeps text around other images', () => {
+  const note = 'Intro paragraph with several words.\n\n![](a.jpg)\nA heron on the riverbank at dawn.\n\n' +
+    'Some text before the picture.\n![](b.jpg)\n';
+  const res = C.analyze(note);
+  assert.equal(C.assemble(res, { stripImages: true }), 'Intro paragraph with several words.\n\nSome text before the picture.\n');
+  assert.equal(C.assemble(res), note, 'without the switch nothing changes');
 });

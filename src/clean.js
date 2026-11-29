@@ -353,14 +353,21 @@ function stripImages(t) {
   return t.replace(/\[(!\[[^\]]*\]\([^)]*\))\]\([^)]*\)/g, '$1').replace(RE_IMG_MD, '').replace(RE_IMG_WIKI, '')
     .split('\n').filter(l => l.trim() && !/^\s*[-*+]\s*$/.test(l)).join('\n');
 }
-// What "remove all images" does to a block, so the dialog can show it: 'drop' (nothing would be
-// left), 'edit' (images removed, text stays), or null (no images).
+// What "remove all images" does to a block: 'drop' (nothing but images), 'caption' (an image
+// followed by a short caption: both go), 'edit' (images removed, text stays), or null (no images).
+// A caption sits on the lines after an image that has a line to itself. Text on the image's own
+// line is something else (a drop cap, a list icon, an avatar before a name), so it stays.
+// The word limit is low because a headshot followed by an author bio (30+ words) should stay.
+const CAPTION_MAX_WORDS = 25;
 function imageEffect(text) {
   if (!/!\[/.test(text)) return null;
   if (isImageOnly(text)) return 'drop';
   const s = stripImages(text);
   if (!s.trim()) return 'drop';
-  return s !== text ? 'edit' : null;
+  if (s === text) return null;
+  const firstLine = text.split('\n')[0];
+  if (isImageOnly(firstLine) && !isHeading(s) && words(s) <= CAPTION_MAX_WORDS) return 'caption';
+  return 'edit';
 }
 const yq = v => /^[\w\-:. ]*$/.test(v) && v.trim() === v ? v : JSON.stringify(v);
 
@@ -380,7 +387,7 @@ function assemble(res, opts = {}) {
     }
   }
   let parts = kept.map(b => b.text);
-  if (opts.stripImages) parts = parts.map((t, i) => kept[i].mine ? t : stripImages(t)).filter(t => t.trim());
+  if (opts.stripImages) parts = parts.map((t, i) => kept[i].mine ? t : imageEffect(t) === 'caption' ? '' : stripImages(t)).filter(t => t.trim());
   // Items of one list that the clipper separated with blank lines are joined back together.
   const isList = t => { const ls = t.split('\n').filter(l => l.trim());
     return ls.length > 0 && /^\s*([-*+]|\d+[.)])\s+\S/.test(ls[0]) && ls.every(l => /^\s*([-*+]|\d+[.)])\s+\S/.test(l) || /^\s+\S/.test(l)); };
