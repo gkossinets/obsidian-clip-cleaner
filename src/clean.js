@@ -30,6 +30,8 @@ function isShareBlock(raw) {
 }
 const RE_RELATED = /^(related( (articles?|stories|posts|content|reading|links|coverage|topics))?|more (stories|articles|reading|from|in|on|about|like this|to (read|explore))\b.*|you (may|might) (also )?(like|enjoy|be interested)\b.*|recommended( for you| reading| stories| articles)?|read (next|more|this next)|what to read next|keep reading|most (popular|read|viewed|shared)\b.*|trending( now| stories)?|popular (now|stories|posts|articles)|editors'? picks|up next|latest (stories|articles|news)|around the web|from (our|the) (partners|sponsors)|sponsored( content| links| stories)?|advertisement)$/;
 const isPrompt = n => n.length < 400 && PROMPTS.some(r => r.test(n));
+// Ad-like section names match RE_RELATED too, but they are not "related articles" a user asked to keep.
+const RE_AD_SECTION = /^(sponsored\b.*|advertisement|promoted|around the web|from (our|the) (partners|sponsors))$/;
 
 function splitFrontmatter(text) {
   const m = text.match(RE_FM);
@@ -274,6 +276,10 @@ function analyze(text, opts = {}) {
   for (const b of blocks) { const k = normalize(b.raw); if (k) freq.set(k, (freq.get(k) || 0) + 1); }
   const structural = t => (freq.get(normalize(t)) || 0) >= 3 && words(t) <= 4 && !JUNK.has(normalize(t));
   const mark = (b, r) => { if (!b.drop) { b.drop = true; b.reason = r; } };
+  const label = n => n.replace(/[.:!]+$/, '');
+  // With keepRelated, a "Related articles" heading stays with the list it introduces.
+  const keptRelatedHeading = (b, n) => !!opts.keepRelated && isHeading(b.text) &&
+    RE_RELATED.test(label(n)) && !RE_AD_SECTION.test(label(n));
   for (const b of blocks) {
     if (b.rebuilt || b.drop || b.mine) continue;
     const c = cleanText(b.raw, exists); b.text = c.text; b.edits = c.edits;
@@ -282,7 +288,7 @@ function analyze(text, opts = {}) {
     else if (RE_HR.test(b.text)) continue;
     // A repeated short line with a letter in it is a label (an interview's "Q:" / "A:"), not a fragment.
     else if (!isImageOnly(b.text) && !(structural(b.raw) && /\p{L}/u.test(n)) && (n.match(/\p{L}/gu) || []).length <= 1 && (n.match(/\d/g) || []).length <= 1 && n.length < 20) mark(b, 'fragment');
-    else if (JUNK.has(n.replace(/[.:!]+$/, ''))) mark(b, 'page chrome');
+    else if (JUNK.has(label(n)) && !keptRelatedHeading(b, n)) mark(b, 'page chrome');
     else if (isPrompt(n)) mark(b, 'subscription/donation prompt');
     else if (isShareBlock(b.text)) mark(b, 'share/login buttons');
     else if (bp.size) {

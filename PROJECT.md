@@ -17,7 +17,7 @@ Clip Cleaner cleans up web clippings in an Obsidian vault, one note at a time, t
   - Tag is `0.1.0` (no `v`) to match `manifest.json`, as Obsidian's plugin directory and BRAT expect; release title is "v0.1.0".
   - Assets: `main.js`, `manifest.json`, `styles.css`.
   - Built from `8ea2d8b`, which includes two fixes after the initial commit: image links with spaces converted to wikilink embeds, and metadata footers parsed in any order and subset.
-- **2026-11-28: presentability pass** (branch `presentability`): MIT LICENSE; `npm test` runs `node:test` unit tests on invented fixtures in `test/fixtures/`; `src/test.js` renamed to `src/dry-run.js`; README generalized and now says what goes to Gemini; `versions.json` added; repeated `Q:` / `A:` interview labels are no longer dropped as fragments. Default model `gemini-3.6-flash` is still listed as Stable by Google (newest Flash is `gemini-3.8-flash`).
+- **2026-11-28: presentability pass** (branch `presentability`): MIT LICENSE; `npm test` runs `node:test` unit tests on invented fixtures in `test/fixtures/`; `src/test.js` renamed to `src/dry-run.js`; README generalized and now says what goes to Gemini; `versions.json` added; repeated `Q:` / `A:` interview labels are no longer dropped as fragments; with "Keep related-article lists" on, a related-section heading now stays with its list (ad-style headings like "Sponsored" are still dropped). Default model `gemini-3.6-flash` is still listed as Stable by Google (newest Flash is `gemini-3.8-flash`).
 - Repo is public, with a description and topics `obsidian-plugin`, `web-clipper`, `obsidian`, `markdown`.
 
 ## Release checklist
@@ -31,5 +31,4 @@ Clip Cleaner cleans up web clippings in an Obsidian vault, one note at a time, t
 
 - Consider submitting to the Obsidian community plugin directory (needs `versions.json` and a PR to `obsidianmd/obsidian-releases`).
 - Screenshot of the review dialog for the README (needs a run in a real vault with a fixture note).
-- With "Keep related-article lists" on, a `## Related articles` heading is still dropped as page chrome (it is in `JUNK`) while its list is kept.
 - Known limits are listed in README.md (pull quotes that are not verbatim, navigation link rows).
