@@ -1,0 +1,11 @@
+{
+  "name": "obsidian-clip-cleaner",
+  "version": "0.1.0",
+  "description": "Obsidian plugin that cleans up clipped web pages one note at a time.",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "build": "python3 src/build.py",
+    "test": "node --test"
+  }
+}
