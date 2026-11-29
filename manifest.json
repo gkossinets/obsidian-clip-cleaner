@@ -1,7 +1,7 @@
 {
   "id": "clip-cleaner",
   "name": "Clip Cleaner",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "minAppVersion": "1.4.0",
   "description": "Remove page chrome, broken embeds and capture artifacts from clipped web pages, one note at a time, with a review dialog. Optional Gemini pass that only selects blocks and never rewrites text.",
   "author": "Gregory Kossinets",
