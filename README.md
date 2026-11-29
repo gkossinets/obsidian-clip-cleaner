@@ -23,6 +23,7 @@ The second command, **Clean up current clipping (with Gemini)**, opens the dialo
 - **Gemini API key** (Google AI Studio). Stored in plain text in this plugin's `data.json` inside the vault, as is usual for Obsidian plugins; keep that in mind if your vault syncs to a shared or cloud folder.
 - **Model**, default `gemini-3.6-flash`; "List models" shows the Flash models your key can call.
 - **Ask Gemini automatically** when the dialog opens (off by default).
+- **Keep related-article lists** (off by default): when on, mangled related-article cards are rebuilt as a plain link list and "Related" / "Read next" sections are kept. Sponsored and advertising sections are removed either way.
 - **Move legacy footer into frontmatter** (on by default): a trailing footer of `Created`, `Updated`, `Modified`, `Revised`, `Source`/`URL`, `Author` or `Tags` lines (any order, any subset, with or without a `---`/`----` line above) becomes frontmatter properties. Other `Key: value` lines in the footer (e.g. `Also see:`) stay at the end of the body. Without a separator, a footer is recognized only if it has a `Source:` URL; a non-URL `Source:` line (a citation) is always left in the body. Existing frontmatter keys are never overwritten.
 - **Move leading // comments into frontmatter** (off by default): the leading `//` comment and the `---` after it become a `comment` property. `//` comments elsewhere in the note always stay in place.
 - **Site boilerplate index**: rebuilt on demand.

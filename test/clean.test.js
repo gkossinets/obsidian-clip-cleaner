@@ -125,11 +125,14 @@ test('a related-articles section is dropped, or kept with keepRelated', () => {
   assert.deepEqual(dropped(kept), [], 'the section heading stays with its list');
 });
 
-test('with keepRelated, ad-style headings are still dropped as page chrome', () => {
+test('with keepRelated, a sponsored section is still dropped whole, up to the next heading', () => {
   const note = '---\nsource: https://example.com/x\n---\nAn article paragraph with enough words to count.\n\n' +
-    '## Sponsored\n\n- [Buy a Kettle](https://ads.example.com/kettle)\n';
+    '## Sponsored\n\n- [Buy a Kettle](https://ads.example.com/kettle)\n\n## Afterword\n\nThe article goes on here.\n';
   const res = C.analyze(note, { keepRelated: true });
-  assert.deepEqual(dropped(res).map(b => [textOf(b), b.reason]), [['## Sponsored', 'page chrome']]);
+  assert.deepEqual(dropped(res).map(b => [textOf(b), b.reason]), [
+    ['## Sponsored', 'sponsored section'],
+    ['- [Buy a Kettle](https://ads.example.com/kettle)', 'sponsored section'],
+  ]);
 });
 
 test('mangled related-article cards are rebuilt as a link list from titles and URLs already in the note', () => {

@@ -220,7 +220,7 @@ class ClipCleanerSettings extends PluginSettingTab {
         catch (e) { new Notice(String(e.message || e), 15000); } }));
     new Setting(c).setName('Ask Gemini automatically').setDesc('Run the Gemini pass every time the cleanup dialog opens.')
       .addToggle(t => t.setValue(s.autoGemini).onChange(async v => { s.autoGemini = v; await this.plugin.save(); }));
-    new Setting(c).setName('Keep related-article lists').setDesc('Off: "related", "more stories" and recommendation sections are removed. On: mangled related-article cards are rebuilt as a plain link list and related sections are left alone.')
+    new Setting(c).setName('Keep related-article lists').setDesc('Off: "related", "more stories" and recommendation sections are removed. On: mangled related-article cards are rebuilt as a plain link list and related sections are left alone. Sponsored and advertising sections are removed either way.')
       .addToggle(t => t.setValue(s.keepRelated).onChange(async v => { s.keepRelated = v; await this.plugin.save(); }));
     new Setting(c).setName('Move leading // comments into frontmatter').setDesc('Off: your // comments stay at the top of the note, untouched. On: the leading comment (and the --- separator after it) becomes a "comment" property. Comments elsewhere in the note always stay in place.')
       .addToggle(t => t.setValue(s.commentsToFrontmatter).onChange(async v => { s.commentsToFrontmatter = v; await this.plugin.save(); }));

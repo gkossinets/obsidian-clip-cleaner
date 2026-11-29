@@ -306,19 +306,22 @@ function analyze(text, opts = {}) {
     }
   });
   // Related/recommended sections: the heading and what follows, up to the next heading of the same
-  // or higher level or a substantial paragraph (40+ words).
-  if (!opts.keepRelated) blocks.forEach((b, i) => {
+  // or higher level or a substantial paragraph (40+ words). With keepRelated, only sponsored/ad
+  // sections go: the user asked to keep related articles, not advertising.
+  blocks.forEach((b, i) => {
     if (b.rebuilt || !isHeading(b.raw)) return;
-    const h = normalize(b.raw).replace(/[.:!]+$/, '');
+    const h = label(normalize(b.raw));
     if (!RE_RELATED.test(h)) return;
+    if (opts.keepRelated && !RE_AD_SECTION.test(h)) return;
+    const reason = opts.keepRelated ? 'sponsored section' : 'related section';
     const lvl = b.raw.trim().match(/^#+/)[0].length;
-    if (!b.drop || b.reason !== 'related articles') { b.drop = true; b.reason = 'related section'; }
+    if (!b.drop || b.reason !== 'related articles') { b.drop = true; b.reason = reason; }
     for (let k = i + 1, c = 0; k < blocks.length && c < 40; k++, c++) {
       const x = blocks[k]; if (x.rebuilt) continue;
       const m = x.raw.trim().match(/^(#{1,6})\s/);
       if (m && m[1].length <= lvl) break;
       if (!m && words(x.text) >= 40 && !isShareBlock(x.raw)) break;
-      if (!x.drop) { x.drop = true; x.reason = 'related section'; }
+      if (!x.drop) { x.drop = true; x.reason = reason; }
     }
   });
   // A dropped prompt heading takes its short blurb with it (max 3 blocks, stops at long text or a heading).
@@ -654,7 +657,7 @@ class ClipCleanerSettings extends PluginSettingTab {
         catch (e) { new Notice(String(e.message || e), 15000); } }));
     new Setting(c).setName('Ask Gemini automatically').setDesc('Run the Gemini pass every time the cleanup dialog opens.')
       .addToggle(t => t.setValue(s.autoGemini).onChange(async v => { s.autoGemini = v; await this.plugin.save(); }));
-    new Setting(c).setName('Keep related-article lists').setDesc('Off: "related", "more stories" and recommendation sections are removed. On: mangled related-article cards are rebuilt as a plain link list and related sections are left alone.')
+    new Setting(c).setName('Keep related-article lists').setDesc('Off: "related", "more stories" and recommendation sections are removed. On: mangled related-article cards are rebuilt as a plain link list and related sections are left alone. Sponsored and advertising sections are removed either way.')
       .addToggle(t => t.setValue(s.keepRelated).onChange(async v => { s.keepRelated = v; await this.plugin.save(); }));
     new Setting(c).setName('Move leading // comments into frontmatter').setDesc('Off: your // comments stay at the top of the note, untouched. On: the leading comment (and the --- separator after it) becomes a "comment" property. Comments elsewhere in the note always stay in place.')
       .addToggle(t => t.setValue(s.commentsToFrontmatter).onChange(async v => { s.commentsToFrontmatter = v; await this.plugin.save(); }));
