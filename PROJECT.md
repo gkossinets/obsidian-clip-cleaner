@@ -18,6 +18,7 @@ Clip Cleaner cleans up web clippings in an Obsidian vault, one note at a time, t
   - Assets: `main.js`, `manifest.json`, `styles.css`.
   - Built from `8ea2d8b`, which includes two fixes after the initial commit: image links with spaces converted to wikilink embeds, and metadata footers parsed in any order and subset.
 - **2026-11-28: v0.1.1 released**: https://github.com/gkossinets/obsidian-clip-cleaner/releases/tag/0.1.1 (the fixes below).
+- **2026-11-28, after 0.1.1**: the "Remove all images" switch now shows blocks where images share a block with text (an "images removed" tag and the text without images). Before, only image-only blocks were struck through, so in about a third of clippings with images the switch seemed to do nothing, though Apply did remove the images. Not yet released.
 - **2026-11-28: presentability pass** (branch `presentability`): MIT LICENSE; `npm test` runs `node:test` unit tests on invented fixtures in `test/fixtures/`; `src/test.js` renamed to `src/dry-run.js`; README generalized and now says what goes to Gemini; `versions.json` added; repeated `Q:` / `A:` interview labels are no longer dropped as fragments; with "Keep related-article lists" on, a related-section heading now stays with its list (sponsored and advertising sections are still dropped whole). Default model `gemini-3.6-flash` is still listed as Stable by Google (newest Flash is `gemini-3.8-flash`).
 - Repo is public, with a description and topics `obsidian-plugin`, `web-clipper`, `obsidian`, `markdown`.
 
@@ -32,4 +33,5 @@ Clip Cleaner cleans up web clippings in an Obsidian vault, one note at a time, t
 
 - Consider submitting to the Obsidian community plugin directory (needs `versions.json` and a PR to `obsidianmd/obsidian-releases`).
 - Screenshot of the review dialog for the README (needs a run in a real vault with a fixture note).
+- "Remove all images" misses HTML `<img>` tags and image URLs containing parentheses; an angle-bracket image link with spaces (`![](<a b.jpg>)`) is dropped as a "fragment" even with the switch off.
 - Known limits are listed in README.md (pull quotes that are not verbatim, navigation link rows).

@@ -355,6 +355,15 @@ function stripImages(t) {
   return t.replace(/\[(!\[[^\]]*\]\([^)]*\))\]\([^)]*\)/g, '$1').replace(RE_IMG_MD, '').replace(RE_IMG_WIKI, '')
     .split('\n').filter(l => l.trim() && !/^\s*[-*+]\s*$/.test(l)).join('\n');
 }
+// What "remove all images" does to a block, so the dialog can show it: 'drop' (nothing would be
+// left), 'edit' (images removed, text stays), or null (no images).
+function imageEffect(text) {
+  if (!/!\[/.test(text)) return null;
+  if (isImageOnly(text)) return 'drop';
+  const s = stripImages(text);
+  if (!s.trim()) return 'drop';
+  return s !== text ? 'edit' : null;
+}
 const yq = v => /^[\w\-:. ]*$/.test(v) && v.trim() === v ? v : JSON.stringify(v);
 
 function assemble(res, opts = {}) {
@@ -436,7 +445,7 @@ function applyLLM(res, json) {
 }
 
 module.exports = { parseNote, splitBlocks, cleanText, buildIndex, analyze, assemble,
-  buildPrompt, applyLLM, normalize, words, domainOf, isImageOnly, stripImages };
+  buildPrompt, applyLLM, normalize, words, domainOf, isImageOnly, stripImages, imageEffect };
  return module.exports; })();
 
 const DEFAULTS = { apiKey: '', model: 'gemini-3.6-flash', convertFooter: true, autoGemini: false, keepRelated: false, commentsToFrontmatter: false,
@@ -587,7 +596,9 @@ class CleanModal extends Modal {
       .addButton(b => b.setButtonText('Apply').setCta().onClick(() => this.doApply()));
     this.render();
   }
-  isImg(b) { return !b.mine && C.isImageOnly(b.text); }
+  isImg(b) { return !b.mine && C.imageEffect(b.text) === 'drop'; }
+  // Blocks where the image switch removes images but keeps text (captions, headings with icons).
+  imgEdited(b) { return this.stripImages && !b.mine && !b.drop && C.imageEffect(b.text) === 'edit'; }
   isLeading(b) { for (const x of this.res.blocks) { if (x === b) return true; if (!x.mine && !x.drop) return false; } return false; }
   effectiveDrop(b) { return b.drop || (this.stripImages && this.isImg(b)); }
   render() {
@@ -599,14 +610,16 @@ class CleanModal extends Modal {
     const l = this.listEl; l.empty();
     for (const b of blocks) {
       const dropped = this.effectiveDrop(b);
-      if (this.onlyChanges && !dropped && !b.edits.length && !b.suggested) continue;
+      const imgEdit = this.imgEdited(b);
+      if (this.onlyChanges && !dropped && !b.edits.length && !b.suggested && !imgEdit) continue;
       const row = l.createDiv({ cls: 'cc-block' + (dropped ? ' cc-drop' : '') + (b.rebuilt ? ' cc-rebuilt' : '') + (b.suggested && !b.drop ? ' cc-suggest' : '') });
       const meta = row.createDiv({ cls: 'cc-meta' });
       if (b.mine) meta.createSpan({ cls: 'cc-tag cc-tag-mine', text: b.sep ? 'separator after your comment' : (this.plugin.settings.commentsToFrontmatter && this.isLeading(b) ? 'your comment → comment property' : 'your comment (protected)') });
       else if (dropped) meta.createSpan({ cls: 'cc-tag cc-tag-drop', text: b.drop ? b.reason : 'all images removed' });
       else if (b.suggested) meta.createSpan({ cls: 'cc-tag cc-tag-suggest', text: (b.suggestReason || 'Gemini') + ' (kept)' });
       for (const e of b.edits) meta.createSpan({ cls: 'cc-tag', text: e });
-      const shown = (dropped && b.raw ? b.raw : b.text) || '';
+      if (imgEdit) meta.createSpan({ cls: 'cc-tag', text: 'images removed' });
+      const shown = (dropped && b.raw ? b.raw : imgEdit ? C.stripImages(b.text) : b.text) || '';
       row.createDiv({ cls: 'cc-text', text: shown.length > 600 ? shown.slice(0, 600) + ' …' : shown });
       if (b.mine) { row.addClass('cc-mine'); continue; }
       row.onclick = () => {

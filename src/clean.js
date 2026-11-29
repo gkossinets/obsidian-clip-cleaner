@@ -353,6 +353,15 @@ function stripImages(t) {
   return t.replace(/\[(!\[[^\]]*\]\([^)]*\))\]\([^)]*\)/g, '$1').replace(RE_IMG_MD, '').replace(RE_IMG_WIKI, '')
     .split('\n').filter(l => l.trim() && !/^\s*[-*+]\s*$/.test(l)).join('\n');
 }
+// What "remove all images" does to a block, so the dialog can show it: 'drop' (nothing would be
+// left), 'edit' (images removed, text stays), or null (no images).
+function imageEffect(text) {
+  if (!/!\[/.test(text)) return null;
+  if (isImageOnly(text)) return 'drop';
+  const s = stripImages(text);
+  if (!s.trim()) return 'drop';
+  return s !== text ? 'edit' : null;
+}
 const yq = v => /^[\w\-:. ]*$/.test(v) && v.trim() === v ? v : JSON.stringify(v);
 
 function assemble(res, opts = {}) {
@@ -434,4 +443,4 @@ function applyLLM(res, json) {
 }
 
 module.exports = { parseNote, splitBlocks, cleanText, buildIndex, analyze, assemble,
-  buildPrompt, applyLLM, normalize, words, domainOf, isImageOnly, stripImages };
+  buildPrompt, applyLLM, normalize, words, domainOf, isImageOnly, stripImages, imageEffect };

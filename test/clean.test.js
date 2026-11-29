@@ -174,3 +174,17 @@ test('assemble() never alters the text of kept blocks', () => {
     }
   }
 });
+
+test('imageEffect() says what "remove all images" does to a block: drop it, edit it, or nothing', () => {
+  assert.equal(C.imageEffect('![](https://example.com/a.jpg)'), 'drop');
+  assert.equal(C.imageEffect('- ![](a.jpg)\n- ![](b.jpg)'), 'drop');
+  assert.equal(C.imageEffect('[![](https://example.com/a.jpg)](https://example.com/page)'), 'drop');
+  // An image that shares a block with text: the text stays, the image goes.
+  assert.equal(C.imageEffect('![](a.jpg)\nA caption under the photo.'), 'edit');
+  assert.equal(C.imageEffect('# ![](icon.png) A Heading'), 'edit');
+  assert.equal(C.imageEffect('Plain text with no images.'), null);
+  // What the dialog shows for an edited block is what assemble() writes.
+  const res = C.analyze('Intro paragraph with several words.\n\n![](a.jpg)\nA caption under the photo.\n');
+  assert.equal(C.stripImages(res.blocks[1].text), 'A caption under the photo.');
+  assert.match(C.assemble(res, { stripImages: true }), /\n\nA caption under the photo\.\n$/);
+});
