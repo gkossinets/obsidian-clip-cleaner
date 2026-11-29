@@ -2,6 +2,8 @@
 
 An Obsidian plugin for cleaning up clipped web pages one note at a time: page chrome, broken image embeds, share buttons, newsletter prompts and capture artifacts go; the article, bylines, author bios, comments and related-article lists stay.
 
+![The review dialog: blocks marked for removal are struck through, each tagged with the reason](screenshot.png)
+
 ## What it works on
 
 - **Current clippings** from the official [Obsidian Web Clipper](https://obsidian.md/clipper) or the MarkSnip Chrome extension, with metadata in frontmatter. These are usually clean, but sometimes page boilerplate sneaks in.

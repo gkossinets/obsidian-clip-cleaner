@@ -32,6 +32,5 @@ Clip Cleaner cleans up web clippings in an Obsidian vault, one note at a time, t
 ## Next steps
 
 - Consider submitting to the Obsidian community plugin directory (needs `versions.json` and a PR to `obsidianmd/obsidian-releases`).
-- Screenshot of the review dialog for the README (needs a run in a real vault with a fixture note).
 - "Remove all images" misses HTML `<img>` tags and image URLs containing parentheses; an angle-bracket image link with spaces (`![](<a b.jpg>)`) is dropped as a "fragment" even with the switch off.
 - Known limits are listed in README.md (pull quotes that are not verbatim, navigation link rows).
