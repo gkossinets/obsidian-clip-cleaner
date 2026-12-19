@@ -3,12 +3,13 @@ const { Plugin, Modal, Notice, PluginSettingTab, Setting, requestUrl, MarkdownVi
 const C = (function () { const module = { exports: {} }; 
 // Clip Cleaner core: pure functions, no Obsidian dependency (testable with node).
 // Principle: text is never rewritten. Blocks are kept or dropped; the only edits
-// are mechanical removals (broken embeds, empty links) and formatting repairs.
+// are mechanical removals (broken embeds, empty links, image resize parameters) and formatting repairs.
 
 const RE_FM = /^---\n([\s\S]*?)\n---\n?/;
 const RE_IMG_MD = /!\[[^\]]*\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)/g;
 const RE_IMG_WIKI = /!\[\[([^\]|#]+)(?:[#|][^\]]*)?\]\]/g;
 const RE_IMG_SPACES = /!\[([^\]]*)\]\(\s*((?!<|[a-z][a-z0-9+.-]*:)[^)<>\n]*? [^)<>\n]*?\.(?:png|jpe?g|gif|webp|svg|bmp|tiff?|heic|avif|pdf))\s*\)/gi;
+const RE_RESIZE_PARAM = /^(w|h|width|height|resize|fit|crop)=/i;
 const RE_EMPTY_WIKI = /\[\[#?\|?\]\]/g;
 const RE_COMMENT_ANCHOR = /\[[^\]]*\]\([^)]*#comments?[a-z]*\)/gi;
 const RE_EMPTY_LINK = /(?<!!)\[\s*\]\([^)]*\)/g;
@@ -215,6 +216,18 @@ function cleanText(text, exists) {
     let path = p.trim(); try { path = decodeURIComponent(path); } catch (e) { /* keep as is */ }
     edits.push('image link fixed');
     return `![[${path}]]`;
+  });
+  // CDN resize parameters (WordPress "?w=300&h=223") clip a thumbnail; drop them to get the full image.
+  t = t.replace(RE_IMG_MD, (all, p) => {
+    const m = /^(https?:[^?#]+)\?([^#]*)(#.*)?$/i.exec(p);
+    if (!m) return all;
+    const params = m[2].split('&');
+    const kept = params.filter(q => !RE_RESIZE_PARAM.test(q));
+    if (kept.length === params.length) return all;
+    edits.push('image size removed');
+    const url = m[1] + (kept.length ? '?' + kept.join('&') : '') + (m[3] || '');
+    const at = all.lastIndexOf(p); // the URL, not alt text that happens to repeat it
+    return all.slice(0, at) + url + all.slice(at + p.length);
   });
   t = t.replace(RE_IMG_MD, (all, p) => {
     if (/^https?:/i.test(p)) return all;

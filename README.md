@@ -32,7 +32,7 @@ The second command, **Clean up current clipping (with Gemini)**, opens the dialo
 
 ## Design
 
-**Text is never rewritten.** A note is split into blocks (paragraphs, headings, lists, images). Blocks are kept or removed; the only edits inside a block are mechanical (removing a broken embed or an empty link, dedenting tab-indented prose, collapsing a doubled title). Gemini receives numbered blocks and returns block IDs to remove, as JSON; it cannot change wording. Gemini is not allowed to remove a paragraph over 50 words on its own: such blocks are flagged in orange and kept until you click them.
+**Text is never rewritten.** A note is split into blocks (paragraphs, headings, lists, images). Blocks are kept or removed; the only edits inside a block are mechanical (removing a broken embed or an empty link, stripping resize parameters such as `?w=300&h=223` from image URLs, dedenting tab-indented prose, collapsing a doubled title). Gemini receives numbered blocks and returns block IDs to remove, as JSON; it cannot change wording. Gemini is not allowed to remove a paragraph over 50 words on its own: such blocks are flagged in orange and kept until you click them.
 
 **What is sent to Gemini.** Only when you click Ask Gemini (or use the Gemini command, or turn on Ask Gemini automatically): the note's title, source URL and the start of each remaining block (up to 220 characters, `//` comments excluded) go to Google's Gemini API with your key. Nothing is sent otherwise.
 
@@ -41,6 +41,7 @@ Rules, in order:
 1. **Note type.** Legacy clipping (footer with `Source:`), Web Clipper note (`source:` in frontmatter), or neither (the dialog warns that it may be your own note).
 2. **Related-article cards** mangled by old clippers (Psyche's cards, NYT "More about…" boxes) are rebuilt as a plain `- [Title](url)` list from the titles and URLs already in the note.
 3. **Broken embeds**: image embeds whose file is nowhere in the vault, `embedded.N.svg` icons, `[[#|]]`, comment-count anchors, empty links.
+   Image URLs lose CDN resize parameters (`w`, `h`, `width`, `height`, `resize`, `fit`, `crop`, as in WordPress's `?w=300&h=223`), so the full image shows instead of a thumbnail; other query parameters stay.
 4. **Page chrome**: blocks that are only menu/share/like/reply words, share or login buttons, newsletter/donation prompts (a prompt heading takes up to three short following blocks with it), and fragments with no real text.
 5. **Site boilerplate**: lines that recur across many clippings from the same site (the index needs at least four clippings per site). It helps when a vault has many clippings captured the same way from one site, and does little when they were captured inconsistently; Gemini covers the rest.
 6. **Duplicates and pull quotes**: a block identical to the one before it, and a short block whose text appears verbatim inside a longer paragraph.
