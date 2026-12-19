@@ -7,7 +7,8 @@ const RE_FM = /^---\n([\s\S]*?)\n---\n?/;
 const RE_IMG_MD = /!\[[^\]]*\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)/g;
 const RE_IMG_WIKI = /!\[\[([^\]|#]+)(?:[#|][^\]]*)?\]\]/g;
 const RE_IMG_SPACES = /!\[([^\]]*)\]\(\s*((?!<|[a-z][a-z0-9+.-]*:)[^)<>\n]*? [^)<>\n]*?\.(?:png|jpe?g|gif|webp|svg|bmp|tiff?|heic|avif|pdf))\s*\)/gi;
-const RE_RESIZE_PARAM = /^(w|h|width|height|resize|fit|crop)=/i;
+// Size and rendering parameters of image CDNs (WordPress Photon and similar); none of them pick the image.
+const RE_RESIZE_PARAM = /^(w|h|width|height|resize|fit|crop|quality|strip|ssl|zoom)=/i;
 const RE_EMPTY_WIKI = /\[\[#?\|?\]\]/g;
 const RE_COMMENT_ANCHOR = /\[[^\]]*\]\([^)]*#comments?[a-z]*\)/gi;
 const RE_EMPTY_LINK = /(?<!!)\[\s*\]\([^)]*\)/g;
@@ -215,7 +216,8 @@ function cleanText(text, exists) {
     edits.push('image link fixed');
     return `![[${path}]]`;
   });
-  // CDN resize parameters (WordPress "?w=300&h=223") clip a thumbnail; drop them to get the full image.
+  // CDN resize parameters (WordPress "?w=300&h=223") clip a thumbnail; drop them, and other rendering
+  // parameters ("quality=80&strip=all"), to get the original image.
   t = t.replace(RE_IMG_MD, (all, p) => {
     const m = /^(https?:[^?#]+)\?([^#]*)(#.*)?$/i.exec(p);
     if (!m) return all;

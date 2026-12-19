@@ -202,16 +202,18 @@ test('assemble() with stripImages drops captioned images whole and keeps text ar
   assert.equal(C.assemble(res), note, 'without the switch nothing changes');
 });
 
-test('resize parameters are stripped from remote image URLs, other query parameters stay', () => {
+test('resize and rendering parameters are stripped from remote image URLs, other query parameters stay', () => {
   const note = 'Intro paragraph with several words.\n\n' +
     '[![mill](https://example.files.wordpress.com/2015/08/mill.jpg?w=300&h=223)](https://example.files.wordpress.com/2015/08/mill.jpg)\n\n' +
     '![](https://cdn.example.com/a.png?id=7&w=640)\n\n' +
-    '![](https://cdn.example.com/b.png?id=7)\n';
+    '![](https://cdn.example.com/b.png?id=7)\n\n' +
+    '![](https://qz.files.wordpress.com/2018/01/window.jpg?quality=80&strip=all&ssl=1&zoom=2&w=1600)\n';
   const res = C.analyze(note, { exists });
   const texts = res.blocks.map(b => b.text);
   assert.ok(texts.includes('[![mill](https://example.files.wordpress.com/2015/08/mill.jpg)](https://example.files.wordpress.com/2015/08/mill.jpg)'));
   assert.ok(texts.includes('![](https://cdn.example.com/a.png?id=7)'));
   assert.ok(texts.includes('![](https://cdn.example.com/b.png?id=7)'), 'non-size parameters are untouched');
+  assert.ok(texts.includes('![](https://qz.files.wordpress.com/2018/01/window.jpg)'), 'rendering parameters go too');
   assert.deepEqual(res.blocks.find(b => b.text.includes('mill.jpg')).edits, ['image size removed']);
   assert.deepEqual(res.blocks.find(b => b.text.includes('b.png')).edits, []);
 });
